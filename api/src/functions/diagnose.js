@@ -54,10 +54,11 @@ function readVehicle(value) {
 function getClientKey(request) {
   const forwarded = request.headers.get("x-forwarded-for") || "";
   const platformIp = request.headers.get("x-azure-clientip") || "";
-  return safeText((forwarded.split(",")[0] || platformIp || "unknown").trim(), 80);
+  return safeText((forwarded.split(",")[0] || platformIp || "").trim(), 80);
 }
 
 function isRateLimited(clientKey) {
+  if (!clientKey) return false;
   const now = Date.now();
   const current = requestBuckets.get(clientKey);
 
