@@ -253,3 +253,10 @@ select:focus,.search-box:focus-within{border-color:#4caec2;box-shadow:0 0 0 2px 
 .ops-disclaimer button:hover,.ops-disclaimer a:hover{color:var(--cyan)}
 @media(max-width:1200px){.ops-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.ops-stat strong{font-size:20px}}
 @media(max-width:640px){.api-ops-panel{padding:14px 12px}.ops-scope{font-size:7px}.ops-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ops-stat{padding:10px}.ops-stat>span{font-size:7px}.ops-stat strong{font-size:18px}.ops-bottom{grid-template-columns:1fr;gap:13px}.ops-baseline-input input{flex:1;min-width:0}.ops-disclaimer>div{justify-content:space-between}}
+
+/* Balance is linked to the official OpenAI billing portal; no manual estimate. */
+.ops-stat-balance{display:flex;flex-direction:column;justify-content:flex-start;text-decoration:none;border-color:#315d60;background:linear-gradient(145deg,#102a2b,#0b1e27);transition:border-color .16s ease,background .16s ease}
+.ops-stat-balance:hover{border-color:var(--green);background:linear-gradient(145deg,#143435,#0d2630)}
+.ops-stat-balance strong{color:var(--green);font-size:clamp(13px,1.35vw,18px);letter-spacing:-.025em}
+.ops-stat-balance small{color:#80a99b}
+.ops-bottom-single{display:block}
