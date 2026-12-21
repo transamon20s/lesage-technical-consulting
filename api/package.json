@@ -1,0 +1,17 @@
+{
+  "name": "lesagetech-adas-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Server-side AI assistant and synthetic ADAS knowledge retrieval for LeSageTech.",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@azure/functions": "4.17.1",
+    "openai": "7.80.0"
+  }
+}
