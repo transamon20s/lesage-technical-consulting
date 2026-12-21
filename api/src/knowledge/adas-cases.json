@@ -1,0 +1,161 @@
+[
+  {
+    "id": "ADX-24018",
+    "code": "U0235",
+    "title": "Front distance sensor communication lost",
+    "year": 2023,
+    "make": "Ford",
+    "model": "F-150",
+    "system": "Front radar",
+    "category": "Communication",
+    "symptoms": "Adaptive cruise control unavailable intermittently; driver assistance warning appears after start-up.",
+    "findings": "Synthetic case history shows an intermittent communication event recorded alongside a low-voltage event. No confirmed component failure is recorded.",
+    "investigationSteps": [
+      "Review all-module scan results and the order in which network codes set.",
+      "Verify battery condition and vehicle-specific power and ground checks.",
+      "Inspect the radar module connector and harness routing for moisture, pin fit, or visible damage.",
+      "Follow the OEM network diagnostic and module communication procedure before considering replacement."
+    ],
+    "searchTerms": [
+      "front radar",
+      "distance sensor",
+      "adaptive cruise",
+      "communication lost",
+      "network fault",
+      "u0235"
+    ],
+    "limitations": "This is a fictional case record. It does not define Ford-specific pinouts, voltage thresholds, network topology, or a confirmed repair."
+  },
+  {
+    "id": "ADX-24011",
+    "code": "CAL-001",
+    "title": "Forward camera calibration out of range",
+    "year": 2022,
+    "make": "Toyota",
+    "model": "Camry",
+    "system": "Front camera",
+    "category": "Calibration",
+    "symptoms": "Lane assistance feature unavailable after windshield replacement.",
+    "findings": "The synthetic record notes a recent windshield service and an incomplete calibration event.",
+    "investigationSteps": [
+      "Confirm windshield, bracket, and camera installation requirements in current OEM information.",
+      "Check for obstructions, incorrect glass, mounting concerns, or camera aiming issues.",
+      "Review calibration prerequisites, target placement, and environmental conditions.",
+      "Complete the manufacturer-specified static or dynamic calibration and verify related DTCs."
+    ],
+    "searchTerms": [
+      "windshield replacement",
+      "forward camera",
+      "lane assist",
+      "camera aim",
+      "calibration out of range",
+      "cal-001"
+    ],
+    "limitations": "This record is illustrative. Calibration targets, dimensions, prerequisites, and procedures are manufacturer- and model-specific and must come from OEM service information."
+  },
+  {
+    "id": "ADX-24007",
+    "code": "BSA-014",
+    "title": "Blind spot sensor alignment variance",
+    "year": 2024,
+    "make": "Honda",
+    "model": "CR-V",
+    "system": "Blind spot monitoring",
+    "category": "Sensor",
+    "symptoms": "Blind spot indicator is inconsistent after rear bumper repair.",
+    "findings": "The fictional case links the concern to prior rear body work. Alignment has not yet been independently verified.",
+    "investigationSteps": [
+      "Review repair history and confirm sensor mounting points and brackets.",
+      "Inspect bumper cover fitment and nearby aftermarket accessories.",
+      "Check OEM sensor aiming specifications and calibration requirements.",
+      "Validate operation only under the OEM procedure and document the result."
+    ],
+    "searchTerms": [
+      "blind spot",
+      "rear bumper",
+      "sensor alignment",
+      "bsa-014",
+      "radar aiming"
+    ],
+    "limitations": "No Honda-specific aiming values or calibration instructions are included in this sample."
+  },
+  {
+    "id": "ADX-23992",
+    "code": "PKS-008",
+    "title": "Rear parking sensor intermittent signal",
+    "year": 2021,
+    "make": "Chevrolet",
+    "model": "Silverado",
+    "system": "Parking assist",
+    "category": "Sensor",
+    "symptoms": "Intermittent rear obstacle detection during wet weather.",
+    "findings": "The example repair record notes moisture at a connector seal; the record is illustrative, not a repair directive.",
+    "investigationSteps": [
+      "Inspect the affected sensor area and connector sealing condition.",
+      "Check harness routing, pin tension, and corrosion using OEM procedures.",
+      "Verify sensor operation after any approved repair.",
+      "Document environmental conditions and confirm the symptom is no longer present."
+    ],
+    "searchTerms": [
+      "parking sensor",
+      "rear obstacle detection",
+      "moisture",
+      "connector seal",
+      "pks-008"
+    ],
+    "limitations": "This sample does not identify a confirmed root cause for a real vehicle."
+  },
+  {
+    "id": "ADX-23984",
+    "code": "VOLT-003",
+    "title": "ADAS module supply voltage below threshold",
+    "year": 2023,
+    "make": "Hyundai",
+    "model": "Tucson",
+    "system": "Module power",
+    "category": "Power",
+    "symptoms": "Multiple driver assistance warnings appear during engine start.",
+    "findings": "The synthetic record includes several low-voltage flags across different modules. A root cause is not confirmed.",
+    "investigationSteps": [
+      "Test battery state of health and charging system using approved test steps.",
+      "Review freeze-frame voltage values and identify which modules reported the event.",
+      "Inspect power and ground circuits using the correct vehicle wiring information.",
+      "Retest after correcting a verified source of the voltage concern."
+    ],
+    "searchTerms": [
+      "low voltage",
+      "battery",
+      "charging system",
+      "module power",
+      "adas warning",
+      "volt-003"
+    ],
+    "limitations": "No vehicle-specific voltage thresholds, wiring diagrams, or battery test specifications are included."
+  },
+  {
+    "id": "ADX-23973",
+    "code": "LANE-021",
+    "title": "Lane camera calibration incomplete",
+    "year": 2022,
+    "make": "BMW",
+    "model": "X3",
+    "system": "Lane camera",
+    "category": "Calibration",
+    "symptoms": "Lane departure feature remains unavailable following front-end service.",
+    "findings": "The example close-out record notes that calibration prerequisites were not met during the first attempt.",
+    "investigationSteps": [
+      "Confirm ride height, tire condition, alignment, and other OEM calibration prerequisites.",
+      "Check camera mounting and windshield condition.",
+      "Perform the OEM-specified calibration in a suitable environment.",
+      "Verify feature availability and confirm no related faults return."
+    ],
+    "searchTerms": [
+      "lane camera",
+      "front-end service",
+      "calibration incomplete",
+      "lane departure",
+      "lane-021"
+    ],
+    "limitations": "The exact BMW calibration process and preconditions are not specified by this synthetic record."
+  }
+]
