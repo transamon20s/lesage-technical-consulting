@@ -101,16 +101,11 @@
           <article class="ops-stat"><span>INPUT TOKENS</span><strong id="apiInputTokens">0</strong><small>Prompt + context</small></article>
           <article class="ops-stat"><span>OUTPUT TOKENS</span><strong id="apiOutputTokens">0</strong><small>Generated response</small></article>
           <article class="ops-stat"><span>ESTIMATED API SPEND</span><strong id="apiSpendValue">$0.0000</strong><small>Based on response usage</small></article>
-          <article class="ops-stat ops-stat-balance"><span>ESTIMATED REMAINING CREDIT</span><strong id="apiRemainingValue">Set baseline</strong><small id="apiRemainingNote">Enter the balance shown in OpenAI Billing</small></article>
+          <a class="ops-stat ops-stat-balance" href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener noreferrer"><span>ACTUAL PREPAID CREDIT BALANCE</span><strong>View in OpenAI Billing ↗</strong><small>Open the official organization balance</small></a>
         </div>
-        <div class="ops-bottom">
-          <div class="ops-baseline">
-            <label for="startingCreditInput">Credit balance shown in OpenAI Billing</label>
-            <div class="ops-baseline-input"><span>$</span><input id="startingCreditInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 5.00" aria-label="Current OpenAI credit balance"><button type="button" id="saveCreditBaseline">Save baseline</button></div>
-            <small id="creditBaselineStatus">No baseline saved. Enter your current prepaid balance to estimate future remaining credit.</small>
-          </div>
+        <div class="ops-bottom ops-bottom-single">
           <div class="ops-disclaimer">
-            <p>Usage is counted from successful AI responses in this browser and stored locally on this device. Cost is estimated from returned token usage and standard GPT-6.3 Astra short-context rates. Other browsers, users, and API activity outside this dashboard are not included. This is not your official OpenAI account balance.</p>
+            <p>Successful AI calls and token counts are tracked locally in this browser. Spend is estimated from response token usage at standard GPT-6.3 Astra rates; it is not the official billed amount. OpenAI does not currently expose prepaid credit balance through a supported public API, so the link above opens your official Billing page. Activity from other browsers, users, and applications is not included here.</p>
             <div><a href="https://developers.openai.com/api/docs/models/gpt-6.3-astra" target="_blank" rel="noopener noreferrer">Model pricing ↗</a><button type="button" id="resetApiUsage">Reset local tracking</button></div>
           </div>
         </div>
