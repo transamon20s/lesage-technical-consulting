@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cases=[
 {id:'ADX-24018',code:'U0235',title:'Front distance sensor communication lost',year:2023,make:'Ford',model:'F-150',system:'Front radar',category:'Communication',occurrences:42,severity:'High',status:'Review',symptoms:'Adaptive cruise control unavailable intermittently; driver assistance warning appears after start-up.',findings:'Synthetic case history shows an intermittent communication event recorded alongside a low-voltage event. No confirmed component failure is recorded.',checks:['Review all-module scan results and the order in which network codes set.','Verify battery condition and the vehicle-specific power and ground checks.','Inspect the radar module connector and harness routing for moisture, pin fit, or visible damage.','Follow the OEM network diagnostic and module communication procedure before considering replacement.']},
