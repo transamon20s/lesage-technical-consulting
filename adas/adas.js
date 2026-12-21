@@ -16,7 +16,7 @@ let selectedCase=cases[0],category='All',toastTimer;
 const vehicle=()=>({year:$('#yearSelect').value,make:$('#makeSelect').value,model:$('#modelSelect').value});
 const vehicleLabel=()=>{const v=vehicle();return v.year+' '+v.make+' '+v.model};
 function notify(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
-function updateVehicle(){const label=vehicleLabel();$('#vehicleSummary').textContent=label.replace(' ',' • ').replace(' ',' • ');$('#assistantVehicle').textContent=label;notify('Vehicle context updated: '+label)}
+function updateVehicle(){const label=vehicleLabel();$('#vehicleSummary').textContent=[vehicle().year,vehicle().make,vehicle().model].join(' • ');$('#assistantVehicle').textContent=label;notify('Vehicle context updated: '+label)}
 function updateModels(){const make=$('#makeSelect').value;const list=makeModels[make]||[];$('#modelSelect').replaceChildren(...list.map((m,i)=>{const o=document.createElement('option');o.value=m;o.textContent=m;return o}));}
 function filteredCases(){const q=$('#caseSearch').value.trim().toLowerCase();const cat=$('#categoryFilter').value;return cases.filter(c=>(cat==='All'||c.category===cat)&&(!q||[c.id,c.code,c.title,c.year,c.make,c.model,c.system,c.symptoms].join(' ').toLowerCase().includes(q)))}
 function renderCases(){const body=$('#caseTableBody'),items=filteredCases();body.replaceChildren();if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='No sample cases match those filters.';td.style.cssText='padding:24px;text-align:center;color:#7890a4';tr.append(td);body.append(tr)}else{items.forEach(c=>{const tr=document.createElement('tr');tr.dataset.id=c.id;if(selectedCase?.id===c.id)tr.classList.add('selected');const severity=c.severity.toLowerCase(),status=c.status.toLowerCase();tr.innerHTML='<td><div class="case-code"><strong>'+esc(c.code)+'</strong><small>'+esc(c.id)+' · '+esc(c.title)+'</small></div></td><td>'+esc(c.year+' '+c.make+' '+c.model)+'</td><td><span class="system-cell"><i></i>'+esc(c.system)+'</span></td><td class="occurrences">'+c.occurrences+'</td><td><span class="severity '+severity+'">'+esc(c.severity.toUpperCase())+'</span></td><td><span class="status '+status+'">'+esc(c.status.toUpperCase())+'</span></td><td class="row-arrow">↗</td>';tr.addEventListener('click',()=>selectCase(c));body.append(tr)})}$('#caseCount').textContent='Showing '+items.length+' of '+cases.length+' sample cases';}
@@ -59,7 +59,7 @@ async function sendChat(text){
     message:value,
     vehicle:{year:$('#yearSelect').value,make:$('#makeSelect').value,model:$('#modelSelect').value},
     selectedCaseId:selectedCase&&selectedCase.id,
-    history:chatHistory.slice(-6)
+    history:chatHistory.slice(0,-1).slice(-6)
    })
   });
   const data=await response.json().catch(()=>({}));
