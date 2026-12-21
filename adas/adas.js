@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cases=[
 {id:'ADX-24018',code:'U0235',title:'Front distance sensor communication lost',year:2023,make:'Ford',model:'F-150',system:'Front radar',category:'Communication',occurrences:42,severity:'High',status:'Review',symptoms:'Adaptive cruise control unavailable intermittently; driver assistance warning appears after start-up.',findings:'Synthetic case history shows an intermittent communication event recorded alongside a low-voltage event. No confirmed component failure is recorded.',checks:['Review all-module scan results and the order in which network codes set.','Verify battery condition and the vehicle-specific power and ground checks.','Inspect the radar module connector and harness routing for moisture, pin fit, or visible damage.','Follow the OEM network diagnostic and module communication procedure before considering replacement.']},
@@ -16,14 +16,79 @@ let selectedCase=cases[0],category='All',toastTimer;
 const vehicle=()=>({year:$('#yearSelect').value,make:$('#makeSelect').value,model:$('#modelSelect').value});
 const vehicleLabel=()=>{const v=vehicle();return v.year+' '+v.make+' '+v.model};
 function notify(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
-function updateVehicle(){const label=vehicleLabel();$('#vehicleSummary').textContent=label.replace(' ',' • ').replace(' ',' • ');$('#assistantVehicle').textContent=label;notify('Vehicle context updated: '+label)}
+function updateVehicle(){const label=vehicleLabel();$('#vehicleSummary').textContent=[vehicle().year,vehicle().make,vehicle().model].join(' • ');$('#assistantVehicle').textContent=label;notify('Vehicle context updated: '+label)}
 function updateModels(){const make=$('#makeSelect').value;const list=makeModels[make]||[];$('#modelSelect').replaceChildren(...list.map((m,i)=>{const o=document.createElement('option');o.value=m;o.textContent=m;return o}));}
 function filteredCases(){const q=$('#caseSearch').value.trim().toLowerCase();const cat=$('#categoryFilter').value;return cases.filter(c=>(cat==='All'||c.category===cat)&&(!q||[c.id,c.code,c.title,c.year,c.make,c.model,c.system,c.symptoms].join(' ').toLowerCase().includes(q)))}
 function renderCases(){const body=$('#caseTableBody'),items=filteredCases();body.replaceChildren();if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='No sample cases match those filters.';td.style.cssText='padding:24px;text-align:center;color:#7890a4';tr.append(td);body.append(tr)}else{items.forEach(c=>{const tr=document.createElement('tr');tr.dataset.id=c.id;if(selectedCase?.id===c.id)tr.classList.add('selected');const severity=c.severity.toLowerCase(),status=c.status.toLowerCase();tr.innerHTML='<td><div class="case-code"><strong>'+esc(c.code)+'</strong><small>'+esc(c.id)+' · '+esc(c.title)+'</small></div></td><td>'+esc(c.year+' '+c.make+' '+c.model)+'</td><td><span class="system-cell"><i></i>'+esc(c.system)+'</span></td><td class="occurrences">'+c.occurrences+'</td><td><span class="severity '+severity+'">'+esc(c.severity.toUpperCase())+'</span></td><td><span class="status '+status+'">'+esc(c.status.toUpperCase())+'</span></td><td class="row-arrow">↗</td>';tr.addEventListener('click',()=>selectCase(c));body.append(tr)})}$('#caseCount').textContent='Showing '+items.length+' of '+cases.length+' sample cases';}
 function selectCase(c){selectedCase=c;$('#assistantCode').textContent=c.code+' · sample case';renderCases();notify('Loaded '+c.code+' into assistant context');addAssistantMessage('assistant','Case '+c.id+' selected: '+c.title+'. This fictional record includes '+c.occurrences+' occurrences in the sample dataset. Ask me to outline an investigation path or compare the recorded pattern.')}
-function addAssistantMessage(kind,text){const win=$('#chatWindow'),row=document.createElement('div');row.className='chat-message '+(kind==='user'?'user-message':'assistant-message');const content=document.createElement('div');content.className='message-content';const meta=document.createElement('div');meta.className='message-meta';meta.textContent=kind==='user'?'YOU':'DIAGNOSTIC ASSISTANT';const time=document.createElement('time');time.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});meta.append(time);const p=document.createElement('p');p.textContent=text;content.append(meta,p);if(kind==='assistant'){const av=document.createElement('span');av.className='chat-avatar';av.textContent='✳';row.append(av)}row.append(content);win.append(row);win.scrollTop=win.scrollHeight}
-function responseFor(question){const q=question.toLowerCase(),c=selectedCase;if(/camera|calibrat|windshield|lane/.test(q)){const target=cases.find(x=>x.category==='Calibration')||c;return 'Illustrative camera-calibration workflow (see '+target.code+'): confirm the glass and camera mounting are correct, check OEM prerequisites such as ride height and alignment, verify target setup and environmental conditions, then follow the manufacturer’s calibration and post-check procedure. Do not assume calibration is the fix until mounting, obstruction, and prerequisite checks are complete.'}if(/wire|harness|connector|sensor fault|distinguish/.test(q)){return 'A useful diagnostic distinction is to gather evidence before replacing parts: compare all-module scan results and freeze-frame data, verify power and ground under the OEM test conditions, inspect connector pin fit and harness routing, and check network integrity where applicable. A sensor fault should be considered only after its supporting circuits and communication path pass the prescribed tests.'}if(/trend|common|pattern|most/.test(q)){return 'In this synthetic dataset, communication-related events make up the largest category (34%), followed by calibration (28%). The front-radar communication signal is shown rising 18% over the illustrative 30-day window. Those are demo analytics, not field findings; validate any real trend against deduplicated repair orders and vehicle population.'}if(/first|check|radar|u0235|communication/.test(q)){const target=c.category==='Communication'?c:cases[0];return 'For a front-radar communication concern such as sample code U0235, start with evidence gathering: record every module code and freeze-frame detail, check battery/charging health, review OEM network topology and diagnostic steps, then inspect the radar module connector and harness for damage or moisture. Verify power, ground, and network circuits with the correct wiring information. Do not replace or calibrate a module based on the code alone.'}if(/voltage|battery|power/.test(q)){return 'For a low-voltage pattern, compare the event timestamps across modules, review freeze-frame voltage, and test the battery and charging system using approved procedures. Inspect relevant power and ground paths before concluding that an ADAS module is defective. The sample VOLT-003 record is illustrative only.'}return 'For '+c.code+' ('+c.title+'), the synthetic case notes: '+c.findings+' A sensible next step is to capture a complete scan, review the relevant OEM diagnostic information, and follow the documented checks in sequence. Ask about a specific symptom, calibration step, wiring concern, or trend to explore the demo further.'}
-function sendChat(text){const value=text.trim();if(!value)return;addAssistantMessage('user',value);$('#chatInput').value='';const answer=responseFor(value);window.setTimeout(()=>addAssistantMessage('assistant',answer),220)}
+const chatHistory=[];
+function setAiStatus(label,state){const badge=$('#aiStatus');if(!badge)return;badge.textContent=label;badge.dataset.status=state;}
+function addAssistantMessage(kind,text,refs=[]){
+ const win=$('#chatWindow'),row=document.createElement('div');
+ row.className='chat-message '+(kind==='user'?'user-message':'assistant-message');
+ const content=document.createElement('div');content.className='message-content';
+ const meta=document.createElement('div');meta.className='message-meta';meta.textContent=kind==='user'?'YOU':'DIAGNOSTIC ASSISTANT';
+ const time=document.createElement('time');time.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});meta.append(time);
+ const p=document.createElement('p');p.textContent=text;content.append(meta,p);
+ if(kind==='assistant'&&Array.isArray(refs)&&refs.length){
+  const note=document.createElement('div');note.className='message-note';
+  note.textContent='Knowledge records consulted: '+refs.map(r=>String(r.code||r.id||'')).filter(Boolean).join(', ');
+  content.append(note);
+ }
+ if(kind==='assistant'){const av=document.createElement('span');av.className='chat-avatar';av.textContent='✳';row.append(av);}
+ row.append(content);win.append(row);win.scrollTop=win.scrollHeight;
+}
+async function loadAiStatus(){
+ try{
+  const response=await fetch('/api/diagnose',{method:'GET',cache:'no-store',headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('API status unavailable');
+  const data=await response.json();
+  if(data.configured)setAiStatus('LIVE AI','ready');
+  else setAiStatus('API KEY REQUIRED','missing');
+ }catch(error){setAiStatus('API OFFLINE','offline');}
+}
+async function sendChat(text){
+ const value=String(text||'').trim();if(!value)return;
+ const sendButton=$('#chatForm button'),input=$('#chatInput');
+ addAssistantMessage('user',value);input.value='';sendButton.disabled=true;sendButton.textContent='…';
+ chatHistory.push({role:'user',content:value});
+ try{
+  const response=await fetch('/api/diagnose',{
+   method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+   body:JSON.stringify({
+    message:value,
+    vehicle:{year:$('#yearSelect').value,make:$('#makeSelect').value,model:$('#modelSelect').value},
+    selectedCaseId:selectedCase&&selectedCase.id,
+    history:chatHistory.slice(0,-1).slice(-6)
+   })
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok){
+   const error=new Error(data.error||'The assistant could not complete that request.');
+   error.code=data.code||'API_ERROR';throw error;
+  }
+  const reply=String(data.reply||'The assistant returned an empty response.');
+  addAssistantMessage('assistant',reply,data.sources||[]);
+  chatHistory.push({role:'assistant',content:reply});
+  if(data.model)setAiStatus('LIVE AI','ready');
+ }catch(error){
+  let message=error.message||'The assistant is temporarily unavailable.';
+  if(error.code==='AI_NOT_CONFIGURED'){
+   message='The AI endpoint is deployed, but the OpenAI API key has not been added to Azure yet. Add OPENAI_API_KEY under your Static Web App → Settings → Environment variables → Production, then reload this page.';
+   setAiStatus('API KEY REQUIRED','missing');
+  }else if(error.code==='RATE_LIMITED'){
+   message='This demo has reached its request limit for now. Please wait a minute before trying again.';
+  }else if(error.code==='AI_REQUEST_FAILED'){
+   message='The AI provider could not complete that request. Check the API key, model setting, and OpenAI project billing, then try again.';
+  }else if(error instanceof TypeError){
+   message='The AI endpoint is not reachable yet. Check the Azure deployment and try again.';
+   setAiStatus('API OFFLINE','offline');
+  }
+  addAssistantMessage('assistant',message);
+ }finally{
+  sendButton.disabled=false;sendButton.textContent='↑';input.focus();
+ }
+}
 function drawChart(){const svg=$('#trendChart'),period=Number($('#periodSelect').value),values=monthly.slice(12-period),labels=months.slice(12-period),w=720,h=220,left=42,right=12,top=12,bottom=30,plotW=w-left-right,plotH=h-top-bottom,max=160;const pts=values.map((v,i)=>({x:left+(period===1?plotW/2:i*plotW/(period-1)),y:top+plotH-(v/max)*plotH,v}));const path=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');const area=path+' L '+pts[pts.length-1].x+' '+(top+plotH)+' L '+pts[0].x+' '+(top+plotH)+' Z';let html='<defs><linearGradient id="areaGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#58d9ec" stop-opacity=".26"/><stop offset="100%" stop-color="#58d9ec" stop-opacity="0"/></linearGradient></defs>';[0,50,100,150].forEach(v=>{const y=top+plotH-(v/max)*plotH;html+='<line class="grid-line" x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'"/><text class="axis-label" x="2" y="'+(y+3)+'">'+v+'</text>'});labels.forEach((m,i)=>{if(period===12||i%2===0||i===period-1)html+='<text class="axis-label" text-anchor="middle" x="'+pts[i].x+'" y="'+(h-7)+'">'+m+'</text>'});html+='<path class="chart-area" d="'+area+'"/><path class="chart-line" d="'+path+'"/>';pts.forEach((p,i)=>{if(i===pts.length-1||i===0||i===Math.floor(pts.length/2))html+='<circle class="chart-point" cx="'+p.x+'" cy="'+p.y+'" r="4"><title>'+labels[i]+': '+p.v+' sample cases</title></circle>'});svg.innerHTML=html;const total=values.reduce((a,b)=>a+b,0);$('#chartTotal').textContent=total.toLocaleString();$('#totalCases').textContent=total.toLocaleString();$('#caseCount').textContent='Showing '+filteredCases().length+' of '+cases.length+' sample cases';}
 function categoryClick(cat){$('#categoryFilter').value=cat;$$('.distribution-row').forEach(b=>b.classList.toggle('is-selected',cat!=='All'&&b.dataset.category===cat));renderCases();$('#cases').scrollIntoView({behavior:'smooth',block:'start'});notify(cat==='All'?'Showing all sample categories':'Filtered case library: '+cat)}
 function exportCsv(){const rows=filteredCases();const headers=['Case ID','Fault code','Description','Year','Make','Model','System','Category','Occurrences','Severity','Status'];const data=[headers,...rows.map(c=>[c.id,c.code,c.title,c.year,c.make,c.model,c.system,c.category,c.occurrences,c.severity,c.status])];const csv=data.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='adas-sample-cases.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);notify('Exported '+rows.length+' synthetic case records')}
@@ -40,5 +105,5 @@ $('#chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat($('#cha
 $$('[data-prompt]').forEach(btn=>btn.addEventListener('click',()=>sendChat(btn.dataset.prompt)));
 const help=$('#helpDialog');$('#helpButton').addEventListener('click',()=>help.showModal());$('#closeHelp').addEventListener('click',()=>help.close());
 $('#todayLabel').textContent='DEMO SNAPSHOT · '+new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'}).toUpperCase();
-renderCases();drawChart();
+renderCases();drawChart();loadAiStatus();
 })();
