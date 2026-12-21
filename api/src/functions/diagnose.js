@@ -110,6 +110,60 @@ function getOpenAIClient() {
   return openaiClient;
 }
 
+function classifyOpenAIError(error) {
+  const status = Number(error && error.status) || 0;
+  const code = String(error && error.code || "").toLowerCase();
+  const type = String(error && error.type || "").toLowerCase();
+  const detail = [code, type, String(error && error.message || "").toLowerCase()].join(" ");
+
+  if (status === 401 || /invalid_api_key|incorrect api key|invalid api key/.test(detail)) {
+    return {
+      error: "OpenAI rejected the API key (401). Confirm the key is active and belongs to the intended OpenAI organization and project, then update OPENAI_API_KEY in Azure Production.",
+      code: "OPENAI_AUTH_FAILED"
+    };
+  }
+  if (status === 403 || /permission_denied|insufficient_permissions|not allowed to access/.test(detail)) {
+    return {
+      error: "OpenAI denied this request (403). Check that the API project and key have permission to use the configured model.",
+      code: "OPENAI_PERMISSION_DENIED"
+    };
+  }
+  if (status === 404 || /model_not_found|does not exist or you do not have access/.test(detail)) {
+    return {
+      error: "OpenAI could not find or authorize the configured model for this project (404). Check the OPENAI_MODEL value and the project's model access.",
+      code: "OPENAI_MODEL_UNAVAILABLE"
+    };
+  }
+  if (status === 429 && /insufficient_quota|billing|credit|spend.limit|usage.limit|quota/.test(detail)) {
+    return {
+      error: "The OpenAI project has no available API quota or has reached a usage/spending limit. Check API billing, prepaid credits, and project or organization spend limits.",
+      code: "OPENAI_BILLING_LIMIT"
+    };
+  }
+  if (status === 429) {
+    return {
+      error: "OpenAI rate-limited the request (429). Wait briefly and try again; also review the project's model rate limits.",
+      code: "OPENAI_RATE_LIMITED"
+    };
+  }
+  if (status === 400 || status === 422) {
+    return {
+      error: "OpenAI rejected the request format (HTTP " + status + "). The server configuration or model compatibility needs review.",
+      code: "OPENAI_REQUEST_REJECTED"
+    };
+  }
+  if (status >= 500 || /timeout|connectionerror|fetch failed/.test(detail)) {
+    return {
+      error: "The OpenAI service or network connection is temporarily unavailable. Try again shortly.",
+      code: "OPENAI_TEMPORARY_ERROR"
+    };
+  }
+  return {
+    error: "The AI request failed without a recognized provider status. Check the Azure Function logs for the error category and request ID.",
+    code: "OPENAI_UNKNOWN_ERROR"
+  };
+}
+
 app.http("diagnose", {
   methods: ["GET", "POST"],
   authLevel: "anonymous",
@@ -209,15 +263,14 @@ app.http("diagnose", {
         }))
       });
     } catch (error) {
+      const failure = classifyOpenAIError(error);
       context.error("ADAS assistant request failed.", {
         name: error && error.name,
         status: error && error.status,
-        code: error && error.code
+        code: error && error.code,
+        requestId: error && (error.request_id || (error.headers && error.headers["x-request-id"]))
       });
-      return jsonResponse(502, {
-        error: "The AI service could not complete that request. Please try again in a moment.",
-        code: "AI_REQUEST_FAILED"
-      });
+      return jsonResponse(502, failure);
     }
   }
 });
