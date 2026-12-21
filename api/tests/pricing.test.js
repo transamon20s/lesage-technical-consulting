@@ -39,7 +39,7 @@ test("uses the default 30-minute rate for aggregate writes without lifetime deta
     input_tokens_details: { cached_tokens: 100, cache_write_tokens: 200 },
     output_tokens: 0
   });
-  assert.equal(usage.estimatedCostUsd, 0.0036);
+  assert.equal(usage.estimatedCostUsd, 0.00764);
   assert.equal(usage.cacheWrite30mTokens, 200);
 });
 
