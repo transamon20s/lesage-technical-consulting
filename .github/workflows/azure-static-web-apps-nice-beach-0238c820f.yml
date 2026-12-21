@@ -22,8 +22,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
-          cache-dependency-path: api/package.json
       - name: Install API dependencies and run tests
         working-directory: api
         run: |
