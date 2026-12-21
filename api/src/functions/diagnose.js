@@ -4,6 +4,7 @@ const { app } = require("@azure/functions");
 const OpenAI = require("openai");
 const knowledgeBase = require("../knowledge/adas-cases.json");
 const { findRelevantCases } = require("../knowledge/retrieval");
+const { summarizeUsage } = require("../usage/pricing");
 
 const DEFAULT_MODEL = "gpt-6.3-astra";
 const MAX_MESSAGE_CHARS = 1200;
@@ -255,6 +256,7 @@ app.http("diagnose", {
       return jsonResponse(200, {
         reply: reply,
         model: model,
+        usage: summarizeUsage(model, response.usage),
         sources: retrieved.map((record) => ({
           id: record.id,
           code: record.code,

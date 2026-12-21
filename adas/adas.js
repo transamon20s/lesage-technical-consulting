@@ -67,6 +67,7 @@ async function sendChat(text){
    const error=new Error(data.error||'The assistant could not complete that request.');
    error.code=data.code||'API_ERROR';throw error;
   }
+  recordApiUsage(data.usage);
   const reply=String(data.reply||'The assistant returned an empty response.');
   addAssistantMessage('assistant',reply,data.sources||[]);
   chatHistory.push({role:'assistant',content:reply});
@@ -89,6 +90,76 @@ async function sendChat(text){
   sendButton.disabled=false;sendButton.textContent='↑';input.focus();
  }
 }
+const OPS_STORAGE_KEY='lesagetech:adas:api-usage:v1';
+function emptyOpsState(){return{requestCount:0,inputTokens:0,outputTokens:0,totalTokens:0,estimatedSpendUsd:0,unpricedRequests:0,startingCreditUsd:null,baselineSpendUsd:0,baselineAt:null};}
+function safeCount(value){const n=Number(value);return Number.isFinite(n)&&n>0?Math.floor(n):0;}
+function loadOpsState(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(OPS_STORAGE_KEY)||'null');
+  if(!saved||typeof saved!=='object')return emptyOpsState();
+  const state=emptyOpsState();
+  ['requestCount','inputTokens','outputTokens','totalTokens','unpricedRequests'].forEach(k=>state[k]=safeCount(saved[k]));
+  ['estimatedSpendUsd','baselineSpendUsd'].forEach(k=>{const n=Number(saved[k]);state[k]=Number.isFinite(n)&&n>0?n:0});
+  const credit=Number(saved.startingCreditUsd);
+  state.startingCreditUsd=saved.startingCreditUsd!==null&&saved.startingCreditUsd!==undefined&&Number.isFinite(credit)&&credit>=0?credit:null;
+  state.baselineAt=typeof saved.baselineAt==='string'?saved.baselineAt:null;
+  return state;
+ }catch(error){return emptyOpsState();}
+}
+let opsState=loadOpsState();
+function saveOpsState(){try{localStorage.setItem(OPS_STORAGE_KEY,JSON.stringify(opsState));}catch(error){notify('Browser storage is unavailable; usage will not persist after this visit.');}}
+function money(value){
+ if(!Number.isFinite(Number(value)))return'—';
+ return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:4,maximumFractionDigits:6}).format(Number(value));
+}
+function renderOps(){
+ $('#apiRequestCount').textContent=opsState.requestCount.toLocaleString();
+ $('#apiInputTokens').textContent=opsState.inputTokens.toLocaleString();
+ $('#apiOutputTokens').textContent=opsState.outputTokens.toLocaleString();
+ $('#apiSpendValue').textContent=money(opsState.estimatedSpendUsd);
+ const baselineSpend=Math.max(0,opsState.estimatedSpendUsd-opsState.baselineSpendUsd);
+ if(opsState.startingCreditUsd===null){
+  $('#apiRemainingValue').textContent='Set baseline';
+  $('#apiRemainingNote').textContent='Enter the balance shown in OpenAI Billing';
+  $('#creditBaselineStatus').textContent='No baseline saved. Enter your current prepaid balance to estimate future remaining credit.';
+ }else{
+  const remaining=opsState.startingCreditUsd-baselineSpend;
+  $('#apiRemainingValue').textContent=money(remaining);
+  $('#apiRemainingNote').textContent='Manual baseline minus tracked spend';
+  $('#creditBaselineStatus').textContent='Baseline saved '+(opsState.baselineAt||'locally')+'. Estimate includes new tracked spend from that point forward.';
+ }
+}
+function recordApiUsage(usage){
+ if(!usage||typeof usage!=='object')return;
+ opsState.requestCount+=1;
+ opsState.inputTokens+=safeCount(usage.inputTokens);
+ opsState.outputTokens+=safeCount(usage.outputTokens);
+ opsState.totalTokens+=safeCount(usage.totalTokens);
+ const cost=Number(usage.estimatedCostUsd);
+ if(Number.isFinite(cost)&&cost>=0)opsState.estimatedSpendUsd+=cost;
+ else opsState.unpricedRequests+=1;
+ saveOpsState();renderOps();
+}
+function saveCreditBaseline(){
+ const input=$('#startingCreditInput');
+ const raw=input.value.trim();
+ const amount=Number(raw);
+ if(!raw||!Number.isFinite(amount)||amount<0){notify('Enter a valid non-negative credit amount.');input.focus();return;}
+ opsState.startingCreditUsd=amount;
+ opsState.baselineSpendUsd=opsState.estimatedSpendUsd;
+ opsState.baselineAt=new Date().toLocaleString();
+ saveOpsState();renderOps();input.value='';
+ notify('Credit baseline saved in this browser.');
+}
+function resetOpsTracking(){
+ if(!window.confirm('Reset this browser’s tracked API calls, tokens, and estimated spend? This does not change OpenAI billing history.'))return;
+ const credit=opsState.startingCreditUsd;
+ opsState=emptyOpsState();
+ opsState.startingCreditUsd=credit;
+ opsState.baselineSpendUsd=0;
+ opsState.baselineAt=credit===null?null:new Date().toLocaleString();
+ saveOpsState();renderOps();notify('Local API usage tracking reset.');
+}
 function drawChart(){const svg=$('#trendChart'),period=Number($('#periodSelect').value),values=monthly.slice(12-period),labels=months.slice(12-period),w=720,h=220,left=42,right=12,top=12,bottom=30,plotW=w-left-right,plotH=h-top-bottom,max=160;const pts=values.map((v,i)=>({x:left+(period===1?plotW/2:i*plotW/(period-1)),y:top+plotH-(v/max)*plotH,v}));const path=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');const area=path+' L '+pts[pts.length-1].x+' '+(top+plotH)+' L '+pts[0].x+' '+(top+plotH)+' Z';let html='<defs><linearGradient id="areaGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#58d9ec" stop-opacity=".26"/><stop offset="100%" stop-color="#58d9ec" stop-opacity="0"/></linearGradient></defs>';[0,50,100,150].forEach(v=>{const y=top+plotH-(v/max)*plotH;html+='<line class="grid-line" x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'"/><text class="axis-label" x="2" y="'+(y+3)+'">'+v+'</text>'});labels.forEach((m,i)=>{if(period===12||i%2===0||i===period-1)html+='<text class="axis-label" text-anchor="middle" x="'+pts[i].x+'" y="'+(h-7)+'">'+m+'</text>'});html+='<path class="chart-area" d="'+area+'"/><path class="chart-line" d="'+path+'"/>';pts.forEach((p,i)=>{if(i===pts.length-1||i===0||i===Math.floor(pts.length/2))html+='<circle class="chart-point" cx="'+p.x+'" cy="'+p.y+'" r="4"><title>'+labels[i]+': '+p.v+' sample cases</title></circle>'});svg.innerHTML=html;const total=values.reduce((a,b)=>a+b,0);$('#chartTotal').textContent=total.toLocaleString();$('#totalCases').textContent=total.toLocaleString();$('#caseCount').textContent='Showing '+filteredCases().length+' of '+cases.length+' sample cases';}
 function categoryClick(cat){$('#categoryFilter').value=cat;$$('.distribution-row').forEach(b=>b.classList.toggle('is-selected',cat!=='All'&&b.dataset.category===cat));renderCases();$('#cases').scrollIntoView({behavior:'smooth',block:'start'});notify(cat==='All'?'Showing all sample categories':'Filtered case library: '+cat)}
 function exportCsv(){const rows=filteredCases();const headers=['Case ID','Fault code','Description','Year','Make','Model','System','Category','Occurrences','Severity','Status'];const data=[headers,...rows.map(c=>[c.id,c.code,c.title,c.year,c.make,c.model,c.system,c.category,c.occurrences,c.severity,c.status])];const csv=data.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='adas-sample-cases.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);notify('Exported '+rows.length+' synthetic case records')}
@@ -105,5 +176,5 @@ $('#chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat($('#cha
 $$('[data-prompt]').forEach(btn=>btn.addEventListener('click',()=>sendChat(btn.dataset.prompt)));
 const help=$('#helpDialog');$('#helpButton').addEventListener('click',()=>help.showModal());$('#closeHelp').addEventListener('click',()=>help.close());
 $('#todayLabel').textContent='DEMO SNAPSHOT · '+new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'}).toUpperCase();
-renderCases();drawChart();loadAiStatus();
+renderCases();drawChart();renderOps();$('#saveCreditBaseline').addEventListener('click',saveCreditBaseline);$('#startingCreditInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveCreditBaseline()}});$('#resetApiUsage').addEventListener('click',resetOpsTracking);loadAiStatus();
 })();
