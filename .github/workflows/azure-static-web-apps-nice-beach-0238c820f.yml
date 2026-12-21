@@ -19,6 +19,16 @@ jobs:
         with:
           submodules: true
           lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: api/package.json
+      - name: Install API dependencies and run tests
+        working-directory: api
+        run: |
+          npm install --no-audit --no-fund
+          npm test
       - name: Build And Deploy
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
