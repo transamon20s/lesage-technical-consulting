@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08111d">
+  <meta name="description" content="ADAS Diagnostic Trend Analytics — a synthetic research and diagnostics dashboard by LeSage Technical Consulting.">
+  <title>ADAS Diagnostic Intelligence | LeSageTech</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/adas/adas.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="LeSage Technical Consulting home">
+        <span class="brand-mark">LT<span>_</span></span>
+        <span class="brand-copy"><strong>LESAGETECH</strong><small>DIAGNOSTIC LAB</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Dashboard navigation">
+        <a class="active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
+        <a href="#assistant"><span class="nav-icon">✳</span> AI diagnostic assistant</a>
+        <a href="#analytics"><span class="nav-icon">⌁</span> Trend analytics</a>
+        <a href="#cases"><span class="nav-icon">▤</span> Case library</a>
+      </nav>
+      <div class="side-spacer"></div>
+      <div class="sandbox-card">
+        <span class="sandbox-dot"></span>
+        <div><strong>Sandbox environment</strong><small>Synthetic data only</small></div>
+      </div>
+      <a class="back-link" href="/">← Back to LeSageTech</a>
+      <div class="sidebar-foot">PROTOTYPE <span>v0.1.0</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb"><span>LESGTECH</span><b>/</b><strong>ADAS INTELLIGENCE</strong></div>
+        <div class="top-actions">
+          <span class="environment"><i></i> DEMO DATA</span>
+          <button class="icon-button" id="helpButton" type="button" aria-label="Show prototype information">?</button>
+          <span class="avatar">CL</span>
+        </div>
+      </header>
+
+      <section class="page-heading" id="overview">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> ADVANCED DRIVER ASSISTANCE SYSTEMS</div>
+          <h1>Diagnostic <em>intelligence</em></h1>
+          <p>Connect diagnostic patterns, repair history, and emerging vehicle trends in one view.</p>
+        </div>
+        <div class="heading-meta"><span class="date-dot"></span><span>FLEET INSIGHTS</span><b>•</b><span id="todayLabel">DEMO SNAPSHOT</span></div>
+      </section>
+
+      <section class="vehicle-selector panel" aria-label="Vehicle selector">
+        <div class="vehicle-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 34"><path d="M5 23h3l3-9c.7-2 2-3 4-3h16c2 0 3.5 1 4.5 3l4 9h3v7h-5a5 5 0 0 1-10 0H18a5 5 0 0 1-10 0H5z"/><path d="m13 14-2 7h26l-3-7c-.5-1-1-1.5-2-1.5H15c-1 0-1.5.5-2 1.5Z"/><circle cx="13" cy="29" r="2.5"/><circle cx="32" cy="29" r="2.5"/></svg>
+        </div>
+        <div class="vehicle-heading"><small>ACTIVE VEHICLE PROFILE</small><strong id="vehicleSummary">2023 • Ford • F-150</strong></div>
+        <div class="vehicle-fields">
+          <label>YEAR<select id="yearSelect"><option>2025</option><option>2024</option><option selected>2023</option><option>2022</option><option>2021</option><option>2020</option></select></label>
+          <label>MAKE<select id="makeSelect"><option selected>Ford</option><option>Chevrolet</option><option>Toyota</option><option>Honda</option><option>Hyundai</option><option>BMW</option></select></label>
+          <label>MODEL<select id="modelSelect"><option selected>F-150</option><option>Explorer</option><option>Mustang</option><option>Escape</option></select></label>
+        </div>
+        <button class="outline-button" id="applyVehicle" type="button">Apply vehicle <span>↗</span></button>
+      </section>
+
+      <section class="metrics-grid" aria-label="Key diagnostic metrics">
+        <article class="metric-card">
+          <div class="metric-top"><span>TOTAL CASES ANALYZED</span><span class="metric-icon cyan">▤</span></div>
+          <div class="metric-value" id="totalCases">1,284</div>
+          <div class="metric-foot"><span class="trend-up">↗ 12.8%</span><span>vs. previous period</span></div>
+          <div class="metric-spark spark-cyan"><i style="height:30%"></i><i style="height:43%"></i><i style="height:38%"></i><i style="height:61%"></i><i style="height:52%"></i><i style="height:72%"></i><i style="height:66%"></i><i style="height:92%"></i></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>REPEAT REPAIR RATE</span><span class="metric-icon amber">⟳</span></div>
+          <div class="metric-value">17.6<span class="metric-unit">%</span></div>
+          <div class="metric-foot"><span class="trend-good">↘ 2.4%</span><span>vs. previous period</span></div>
+          <div class="metric-spark spark-amber"><i style="height:85%"></i><i style="height:72%"></i><i style="height:78%"></i><i style="height:59%"></i><i style="height:64%"></i><i style="height:47%"></i><i style="height:44%"></i><i style="height:32%"></i></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>AVG. RESOLUTION TIME</span><span class="metric-icon violet">◷</span></div>
+          <div class="metric-value">8.4<span class="metric-unit"> days</span></div>
+          <div class="metric-foot"><span class="trend-good">↘ 0.8 days</span><span>vs. previous period</span></div>
+          <div class="metric-spark spark-violet"><i style="height:86%"></i><i style="height:72%"></i><i style="height:78%"></i><i style="height:68%"></i><i style="height:58%"></i><i style="height:48%"></i><i style="height:53%"></i><i style="height:36%"></i></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>EMERGING SIGNALS</span><span class="metric-icon red">⌁</span></div>
+          <div class="metric-value">04</div>
+          <div class="metric-foot"><span class="trend-warn">2 need review</span><span>pattern alerts</span></div>
+          <div class="signal-pills"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </article>
+      </section>
+
+      <section class="primary-grid">
+        <article class="panel assistant-panel" id="assistant">
+          <div class="panel-heading">
+            <div class="heading-title"><span class="ai-mark">✳</span><div><small>AI-POWERED WORKSPACE</small><h2>Diagnostic assistant</h2></div></div>
+            <span class="demo-badge">SIMULATED AI</span>
+          </div>
+          <div class="assistant-context">
+            <span class="context-label">CURRENT CONTEXT</span>
+            <span id="assistantVehicle">2023 Ford F-150</span>
+            <span class="context-divider">/</span>
+            <span id="assistantCode">U0235 · sample case</span>
+          </div>
+          <div class="chat-window" id="chatWindow" aria-live="polite">
+            <div class="chat-message assistant-message">
+              <span class="chat-avatar">✳</span>
+              <div class="message-content"><div class="message-meta">DIAGNOSTIC ASSISTANT <time>NOW</time></div><p>Hi. I can help explore the sample ADAS cases in this sandbox. Select a case or ask about a fault pattern to see a structured, illustrative investigation path.</p><div class="message-note">Demo guidance only · Verify all procedures against OEM service information.</div></div>
+            </div>
+          </div>
+          <div class="prompt-chips">
+            <button type="button" data-prompt="What should I check first for a front radar communication fault?">First checks for radar fault</button>
+            <button type="button" data-prompt="Summarize the most common camera calibration patterns.">Camera calibration patterns</button>
+            <button type="button" data-prompt="How can I distinguish a sensor fault from a wiring issue?">Sensor vs. wiring issue</button>
+          </div>
+          <form class="chat-form" id="chatForm">
+            <input id="chatInput" type="text" placeholder="Ask about a code, symptom, or repair pattern…" autocomplete="off" aria-label="Ask the diagnostic assistant">
+            <button type="submit" aria-label="Send message">↑</button>
+          </form>
+          <div class="assistant-disclaimer"><span>ⓘ</span> This prototype uses scripted responses and synthetic cases. It does not connect to a vehicle or replace OEM diagnostics.</div>
+        </article>
+
+        <article class="panel signals-panel">
+          <div class="panel-heading"><div><small>WHAT'S CHANGING</small><h2>Signal watchlist</h2></div><button class="text-button" type="button" id="viewAllSignals">VIEW ALL ↗</button></div>
+          <p class="panel-subtitle">Patterns with the strongest recent movement in the sample dataset.</p>
+          <div class="signal-list">
+            <div class="signal-item"><div class="signal-symbol radar">⌖</div><div class="signal-info"><strong>Front radar communication</strong><small>U0235 · Network / sensor</small><div class="signal-bar"><i style="width:78%"></i></div></div><div class="signal-stat"><b>+18%</b><small>30 days</small></div></div>
+            <div class="signal-item"><div class="signal-symbol camera">▣</div><div class="signal-info"><strong>Windshield camera calibration</strong><small>CAL-001 · Calibration</small><div class="signal-bar"><i style="width:62%"></i></div></div><div class="signal-stat"><b>+11%</b><small>30 days</small></div></div>
+            <div class="signal-item"><div class="signal-symbol blind">◉</div><div class="signal-info"><strong>Blind spot sensor alignment</strong><small>BSA-014 · Alignment</small><div class="signal-bar"><i style="width:43%"></i></div></div><div class="signal-stat"><b>+6%</b><small>30 days</small></div></div>
+            <div class="signal-item"><div class="signal-symbol park">⌁</div><div class="signal-info"><strong>Parking sensor intermittency</strong><small>PKS-008 · Sensor / harness</small><div class="signal-bar"><i style="width:28%"></i></div></div><div class="signal-stat down"><b>−3%</b><small>30 days</small></div></div>
+          </div>
+          <div class="insight-box"><span class="insight-icon">✧</span><div><strong>Pattern insight</strong><p>Front radar communication is the fastest-rising signal in this sample. Compare connector, harness, and network findings before attributing the trend to a sensor failure.</p></div></div>
+        </article>
+      </section>
+
+      <section class="analytics-grid" id="analytics">
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><small>HISTORICAL CASE ANALYTICS</small><h2>Diagnostic volume</h2></div><div class="chart-legend"><span><i></i> Cases opened</span><select id="periodSelect" aria-label="Analytics period"><option value="12">Last 12 months</option><option value="6">Last 6 months</option><option value="3">Last 3 months</option></select></div></div>
+          <div class="chart-summary"><strong id="chartTotal">1,284</strong><span>cases in selected period</span><b class="trend-up">↗ 12.8%</b></div>
+          <div class="trend-chart-wrap"><svg id="trendChart" viewBox="0 0 720 220" role="img" aria-label="Monthly synthetic diagnostic case volume chart"></svg></div>
+          <div class="chart-foot"><span>Source: synthetic historical case records</span><span>Updated for demo</span></div>
+        </article>
+
+        <article class="panel distribution-panel">
+          <div class="panel-heading"><div><small>FAULT CATEGORIES</small><h2>Code distribution</h2></div><button class="text-button" type="button" id="clearCaseFilter">RESET ↻</button></div>
+          <p class="panel-subtitle">Share of sample cases by diagnostic family.</p>
+          <div class="distribution-list" id="distributionList">
+            <button class="distribution-row" data-category="Communication"><span class="dist-name"><i class="dist-dot dot-cyan"></i>Communication</span><span class="dist-track"><i style="width:34%"></i></span><b>34%</b></button>
+            <button class="distribution-row" data-category="Calibration"><span class="dist-name"><i class="dist-dot dot-violet"></i>Calibration</span><span class="dist-track"><i style="width:28%"></i></span><b>28%</b></button>
+            <button class="distribution-row" data-category="Sensor"><span class="dist-name"><i class="dist-dot dot-amber"></i>Sensor / alignment</span><span class="dist-track"><i style="width:22%"></i></span><b>22%</b></button>
+            <button class="distribution-row" data-category="Power"><span class="dist-name"><i class="dist-dot dot-red"></i>Power / voltage</span><span class="dist-track"><i style="width:16%"></i></span><b>16%</b></button>
+          </div>
+          <div class="distribution-total"><span>FAULT RECORDS</span><strong>1,284</strong><span class="dist-total-note">Across 6 vehicle makes</span></div>
+        </article>
+      </section>
+
+      <section class="panel case-panel" id="cases">
+        <div class="panel-heading case-heading"><div><small>DIAGNOSTIC KNOWLEDGE BASE</small><h2>Historical case library</h2><p class="panel-subtitle">Explore illustrative cases, fault codes, and investigation outcomes.</p></div><div class="case-actions"><label class="search-box"><span>⌕</span><input id="caseSearch" type="search" placeholder="Search codes, vehicles, symptoms…" aria-label="Search cases"></label><select id="categoryFilter" aria-label="Filter cases by category"><option value="All">All categories</option><option value="Communication">Communication</option><option value="Calibration">Calibration</option><option value="Sensor">Sensor / alignment</option><option value="Power">Power / voltage</option></select></div></div>
+        <div class="table-scroll"><table class="case-table"><thead><tr><th>CASE / FAULT CODE</th><th>VEHICLE</th><th>SYSTEM</th><th>OCCURRENCES</th><th>SEVERITY</th><th>STATUS</th><th></th></tr></thead><tbody id="caseTableBody"></tbody></table></div>
+        <div class="case-footer"><span id="caseCount">Showing 6 of 6 sample cases</span><span>All case records are synthetic <b>•</b> <button type="button" id="exportCases">Export CSV ↓</button></span></div>
+      </section>
+      <footer class="page-footer"><span>© LeSage Technical Consulting · ADAS Diagnostic Intelligence Prototype</span><span>NO OEM DATA · NO VEHICLE CONNECTION · SYNTHETIC RECORDS ONLY</span></footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="help-dialog" id="helpDialog">
+    <form method="dialog"><button class="dialog-close" aria-label="Close">×</button></form>
+    <div class="eyebrow">PROTOTYPE NOTES</div><h2>About this dashboard</h2>
+    <p>This is a front-end concept demonstrating how synthetic ADAS diagnostic records could be explored alongside trend analytics and an assistant-style workflow.</p>
+    <ul><li>All cases, counts, and trend figures are fictional.</li><li>Assistant replies are scripted examples, not generated analysis.</li><li>No vehicle, scan tool, OEM portal, or AirPro system is connected.</li><li>Real repair decisions must use verified OEM procedures and qualified technicians.</li></ul>
+    <button class="primary-button" id="closeHelp" type="button">Got it</button>
+  </dialog>
+  <script src="/adas/adas.js"></script>
+</body>
+</html>
